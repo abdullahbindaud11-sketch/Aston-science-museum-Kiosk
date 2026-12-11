@@ -27,7 +27,7 @@ const AREAS = {
       blurb: 'A soft-play science zone for under 5s with water, light and building tables. Parents and carers must stay with children.' },
     { id: 'cloak', kind: 'zone', name: 'Cloakroom & lockers', pts: '40,350 310,350 310,560 40,560', label: [175, 455],
       blurb: 'Free coat storage and £1 refundable lockers. Pushchair parking is next to the lifts.' },
-    { id: 'lifts', kind: 'zone', name: 'Lifts & stairs', pts: '620,380 760,380 760,560 620,560', label: [690, 470],
+    { id: 'lifts', kind: 'zone', name: 'Lifts, stairs & toilets', pts: '620,380 760,380 760,560 620,560', label: [690, 470],
       blurb: 'Two lifts serve every floor and the Engineering Yard. Accessible toilets are beside the lifts on every floor.' }
   ],
   out: [
@@ -62,6 +62,17 @@ const AREAS = {
       blurb: 'Accessible toilets are next to the lifts.' }
   ]
 };
+/* Landmarks drawn on the map: where each highlight object stands, so visitors can match the plan to what they see.
+   Adding an object to a gallery adds one line here. */
+const MARKS = {
+  g: [{ obj: 'ring', x: 395, y: 110, ico: 'bolt', l: 'Faraday ring' }, { obj: 'pennyfarthing', x: 685, y: 110, ico: 'bike', l: 'Penny-farthing' },
+      { obj: 'engine', x: 430, y: 290, ico: 'cog', l: 'Beam engine' }, { obj: 'motor', x: 680, y: 290, ico: 'bolt', l: 'Electric motor' }],
+  out: [{ obj: 'blackarrow', x: 160, y: 120, ico: 'rocket', l: 'Black Arrow' }, { obj: 'weather', x: 560, y: 120, ico: 'rain', l: 'Weather station' },
+        { obj: 'hammer', x: 175, y: 340, ico: 'hammer', l: 'Steam hammer' }, { obj: 'blade', x: 540, y: 340, ico: 'fan', l: 'Turbine blade' }]
+};
+/* Where a visitor arrives on each floor (start of drawn routes) */
+const ARRIVE = { f1: { area: 'lifts1', l: 'Lift' }, f2: { area: 'lifts2', l: 'Lift' }, out: { area: 'door', l: 'Way in', below: true } };
+
 const KIOSK = { floor: 'g', x: 400, y: 585, name: 'Welcome Desk kiosk' };
 
 const FACILITIES = {

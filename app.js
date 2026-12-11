@@ -1,6 +1,13 @@
 {
 /* ================= icons (24px grid, stroke) ================= */
 const P = {
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  bike: 'M5.5 17.5a3 3 0 1 0 0-.01M17 16a5 5 0 1 0 0-.01M5.5 17.5L10 7h3M10 7l7 9',
+  cog: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+  rocket: 'M12 2c3 2.5 4.5 6 4.5 10l-2 4h-5l-2-4C7.5 8 9 4.5 12 2zM12 9.5v.01M9.5 16L7 20l3-1.5M14.5 16L17 20l-3-1.5',
+  hammer: 'M4 6h11v5H4zM15 7.5h4M9.5 11v10M7 21h5',
+  fan: 'M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5M12 14a2 2 0 1 0 0-4',
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
   cal: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3M13 14h3M8 17h3',
@@ -98,7 +105,7 @@ const ill = (n, label = '') => `<svg class="ill" viewBox="0 0 400 300" preserveA
 /* ================= state ================= */
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), view = $('#view'), sheet = $('#sheet');
-const S = { cur: 'attract', stack: [], stamps: new Set(), set: { text: 1, hc: false, reach: false, audio: false },
+const S = { cur: 'attract', stack: [], stamps: new Set(), set: { text: 1, hc: false, reach: false, audio: false, lang: 'en' },
   map: { floor: 'g', sel: null, way: false }, won: { tab: 'today', age: 'any', free: false }, tl: 0, sci: 'all',
   sup: { tab: 'give', sel: 'donate', vsel: 0 }, about: 'visit', lvl: 'simple', quiz: {}, layer: null, seen: new Set(), coaster: { h: 20, fr: false, run: false } };
 const t0 = Date.now(), base = new Date(); base.setHours(11, 40, 0, 0);
@@ -202,10 +209,14 @@ function planSvg(fl) {
   }).join('');
   let extra = '';
   if (fl === 'g') extra += `<g transform="translate(${KIOSK.x} ${KIOSK.y})"><circle r="30" fill="var(--brand)" opacity=".2"><animate attributeName="r" values="18;40;18" dur="2s" repeatCount="indefinite"/></circle><circle r="16" fill="var(--brand)" stroke="#fff" stroke-width="5"/><rect x="26" y="-17" width="160" height="34" rx="17" fill="var(--brand)"/><text x="106" y="8" text-anchor="middle" font-size="21" font-weight="700" fill="var(--brand-ink)" font-family="Lexend">You are here</text></g>`;
+  (MARKS[fl] || []).forEach(m => { extra += `<g class="lm" transform="translate(${m.x} ${m.y})"><circle r="26" style="stroke:${fl === 'g' || fl === 'out' ? '#fff' : fc};fill:${fc}"/><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${P[m.ico]}"/></svg><text y="50" text-anchor="middle" fill="#fff">${m.l}</text></g>`; });
+  const arr = ARRIVE[fl] && AREAS[fl].find(x => x.id === ARRIVE[fl].area);
   if (S.map.way && sel) {
     const a = AREAS[fl].find(x => x.id === sel);
     if (fl === 'g' && a) extra += `<path class="route" d="M${KIOSK.x} ${KIOSK.y - 18} L${KIOSK.x} 370 L${a.label[0]} 370 L${a.label[0]} ${a.label[1] + 30}"/>`;
+    else if (a && arr && a.id !== arr.id) { const sx = arr.label[0], ty = a.label[1] < 430 ? a.label[1] + 40 : a.label[1] - 40; extra += `<path class="route" d="M${sx} 430 L${a.label[0]} 430 L${a.label[0]} ${ty}"/>`; }
   }
+  if (arr) { const w = ARRIVE[fl].l.length * 13 + 30; extra += `<g class="startpin lm" transform="translate(${arr.label[0]} 430)"><circle r="14" fill="var(--brand)" stroke="#fff" stroke-width="4"/><rect x="${-w / 2}" y="${ARRIVE[fl].below ? 24 : -58}" width="${w}" height="32" rx="16" fill="var(--brand)"/><text y="${ARRIVE[fl].below ? 47 : -35}" text-anchor="middle" fill="#fff">${ARRIVE[fl].l}</text></g>`; }
   const ground = fl === 'out' ? `<rect x="20" y="30" width="960" height="580" rx="30" fill="var(--out-t)" stroke="var(--out)" stroke-width="4" stroke-dasharray="14 10"/>` : `<rect x="20" y="30" width="960" height="580" rx="16" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/>`;
   return `<svg viewBox="0 0 1000 640" role="group" aria-label="Floor plan">${ground}${areas}${extra}</svg>`;
 }
@@ -230,7 +241,7 @@ function vMap(fl = 'g', sel) {
   }
   return `<div class="mapwrap"><nav class="card lift" aria-label="Choose a floor"><h3>Choose a floor</h3>${order.map(k => `<button class="c-${k}" data-go="map-${k}" aria-pressed="${k === fl}"><b>${{ f2: '2', f1: '1', g: 'G', out: '☀' }[k]}</b><span>${FLOORS[k].short === 'Outdoor' ? 'Outdoor Yard' : FLOORS[k].short.replace('Ground', 'Ground floor')}<br><span class="muted" style="font-weight:400">${FLOORS[k].name}</span></span></button>`).join('')}</nav>
     <section class="card plan c-${fl}"><div class="ptitle"><span class="dot"></span><h2>${F.short === 'Outdoor' ? 'Engineering Yard (outdoors)' : F.short.replace('Ground', 'Ground floor')}: ${F.name}</h2></div>${planSvg(fl)}
-    <div class="legend"><span><i style="background:var(--${fl})"></i>Gallery with objects to explore</span><span><i style="background:var(--${fl}-t);border:2px solid var(--line)"></i>Food and shopping</span><span><i style="background:var(--card);border:2px solid var(--line)"></i>Other areas</span>${fl === 'g' ? '<span><i style="background:var(--brand);border-radius:50%"></i>This kiosk</span>' : '<span>This kiosk is on the Ground floor</span>'}</div></section>
+    <div class="legend"><span><i style="background:var(--${fl})"></i>Gallery with objects to explore</span><span><i style="background:var(--${fl}-t);border:2px solid var(--line)"></i>Food and shopping</span><span><i style="background:var(--card);border:2px solid var(--line)"></i>Other areas</span>${MARKS[fl] ? '<span><i style="background:var(--' + fl + ');border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--' + fl + ')"></i>Highlight object</span>' : ''}${fl === 'g' ? '<span><i style="background:var(--brand);border-radius:50%"></i>This kiosk</span>' : '<span><i style="background:var(--brand);border-radius:50%"></i>' + ARRIVE[fl].l + ' (this kiosk is on the Ground floor)</span>'}</div></section>
     <aside class="card info c-${fl}">${info}</aside></div>`;
 }
 function waySteps(fl, a) {
@@ -411,11 +422,22 @@ function openAccess() {
     <div class="facts" style="grid-template-columns:1fr 1fr;gap:20px">
       <div><small>Text size</small><div class="row" style="margin-top:8px">${opt('text', 1, 'Standard')}${opt('text', 2, 'Large')}${opt('text', 3, 'Extra large')}</div></div>
       <div><small>Colours</small><div class="row" style="margin-top:8px">${opt('hc', false, 'Standard')}${opt('hc', true, 'High contrast')}</div><p class="muted" style="font-size:.75em;margin:8px 0 0">High contrast is easier to read in bright sunlight.</p></div>
-      <div><small>Reach</small><div class="row" style="margin-top:8px">${opt('reach', false, 'Standard')}${opt('reach', true, 'Lower the screen')}</div><p class="muted" style="font-size:.75em;margin:8px 0 0">Moves everything down, for wheelchair users and children.</p></div>
+      <div><small>Reach</small><div class="row" style="margin-top:8px">${opt('reach', false, 'Standard')}${opt('reach', true, 'Lower the screen')}</div><p class="muted" style="font-size:.75em;margin:8px 0 0">Moves everything down for wheelchair users and children. Buttons stay full size.</p></div>
       <div><small>Read pages aloud</small><div class="row" style="margin-top:8px">${opt('audio', false, 'Off')}${opt('audio', true, 'On')}</div><p class="muted" style="font-size:.75em;margin:8px 0 0">Use the headphone socket below the screen, or listen through the speaker.</p></div></div>
+    <div><small>Language</small><div class="row langs" style="margin-top:8px">${LANGS.map(([k, n]) => `<button class="chip" lang="${k}" data-set="lang" data-v="${k}" aria-pressed="${st.lang === k}">${n}</button>`).join('')}</div><p class="muted" style="font-size:.75em;margin:8px 0 0">Language names are shown in their own language. In this prototype the menu changes language; the full guide would translate every page and recorded narration.</p></div>
     <p class="note">${ic('info')}Settings reset when you leave, so the next visitor starts fresh.</p>`);
 }
-function applySet() { const r = document.documentElement; r.classList.toggle('hc', S.set.hc); r.classList.toggle('t2', S.set.text == 2); r.classList.toggle('t3', S.set.text == 3); r.classList.toggle('reach', S.set.reach); }
+/* language: the menu is translated to demonstrate the idea (Welsh, Polish, Urdu and Chinese reflect visitors to a Birmingham museum) */
+const LANGS = [['en', 'English'], ['cy', 'Cymraeg'], ['pl', 'Polski'], ['ur', 'اردو'], ['zh', '中文']];
+const DOCK_T = {
+  en: { back: 'Back', home: 'Home', map: 'Map', whatson: 'What’s On', learn: 'Learn & play', sci: 'Scientists', about: 'About', support: 'Support us', acc: 'Access & language' },
+  cy: { back: 'Yn ôl', home: 'Hafan', map: 'Map', whatson: 'Beth sydd ymlaen', learn: 'Dysgu a chwarae', sci: 'Gwyddonwyr', about: 'Amdanom ni', support: 'Ein cefnogi', acc: 'Hygyrchedd ac iaith' },
+  pl: { back: 'Wstecz', home: 'Start', map: 'Mapa', whatson: 'Wydarzenia', learn: 'Nauka i zabawa', sci: 'Naukowcy', about: 'O muzeum', support: 'Wesprzyj nas', acc: 'Dostępność i język' },
+  ur: { back: 'واپس', home: 'ہوم', map: 'نقشہ', whatson: 'آج کیا ہے', learn: 'سیکھیں اور کھیلیں', sci: 'سائنسدان', about: 'تعارف', support: 'ہماری مدد کریں', acc: 'رسائی اور زبان' },
+  zh: { back: '返回', home: '首页', map: '地图', whatson: '今日活动', learn: '学习与游戏', sci: '科学家', about: '关于我们', support: '支持我们', acc: '无障碍与语言' }
+};
+function applyLang() { const T = DOCK_T[S.set.lang] || DOCK_T.en; document.querySelectorAll('#dock .dl').forEach(x => { x.textContent = T[x.dataset.k]; x.lang = S.set.lang; x.dir = S.set.lang === 'ur' ? 'rtl' : 'ltr'; }); }
+function applySet() { applyLang(); const r = document.documentElement; r.classList.toggle('hc', S.set.hc); r.classList.toggle('t2', S.set.text == 2); r.classList.toggle('t3', S.set.text == 3); r.classList.toggle('reach', S.set.reach); }
 function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(S.tt); S.tt = setTimeout(() => t.classList.remove('on'), 2600); }
 
 /* ================= after-render hooks ================= */
@@ -455,7 +477,7 @@ stage.addEventListener('click', e => {
   if (d.qreset) { S.quiz[d.qreset] = { i: 0, pick: null, score: 0 }; return render(); }
   if (d.give) { S.sup.sel = d.give; return render(); }
   if (d.vol !== undefined) { S.sup.vsel = +d.vol; return render(); }
-  if (d.set) { const v = d.v === 'true' ? true : d.v === 'false' ? false : +d.v; S.set[d.set] = v; applySet(); openAccess(); render(); return; }
+  if (d.set) { const v = d.v === 'true' ? true : d.v === 'false' ? false : isNaN(+d.v) ? d.v : +d.v; S.set[d.set] = v; applySet(); openAccess(); render(); return; }
   if (d.say) { if (t.getAttribute('aria-pressed') === 'true') { hush(); t.setAttribute('aria-pressed', 'false'); return; } const txt = [...view.querySelectorAll('h1,.facts,.story p,.story .look,.tlview p,.quote')].map(x => x.textContent).join('. '); speak(txt); t.setAttribute('aria-pressed', 'true'); return; }
   if (d.idle === 'stay') { closeSheet(); last = Date.now(); return; }
   if (d.idle === 'reset') return reset();
@@ -463,7 +485,7 @@ stage.addEventListener('click', e => {
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 
 /* idle timeout: privacy + hygiene for a shared public screen */
-function reset() { closeSheet(); hush(); S.stack = []; S.stamps.clear(); S.seen.clear(); S.quiz = {}; S.set = { text: 1, hc: false, reach: false, audio: false }; S.map = { floor: 'g', sel: null, way: false }; S.won = { tab: 'today', age: 'any', free: false }; S.tl = 0; S.layer = null; applySet(); S.cur = 'attract'; try { history.replaceState(null, '', '#attract'); } catch (e) { } render(); }
+function reset() { closeSheet(); hush(); S.stack = []; S.stamps.clear(); S.seen.clear(); S.quiz = {}; S.set = { text: 1, hc: false, reach: false, audio: false, lang: 'en' }; S.map = { floor: 'g', sel: null, way: false }; S.won = { tab: 'today', age: 'any', free: false }; S.tl = 0; S.layer = null; applySet(); S.cur = 'attract'; try { history.replaceState(null, '', '#attract'); } catch (e) { } render(); }
 setInterval(() => {
   const c = now(); $('#clk').textContent = hm(c.getHours() * 60 + c.getMinutes()); $('#opn').textContent = 'Open until ' + (todayHours()[1].split(' to ')[1] || 'closed');
   if (S.cur === 'attract' || sheet.querySelector('[data-idle]')) return;
