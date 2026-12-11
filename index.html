@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aston Science Museum Kiosk</title>
+<meta name="claude:search" content="An interactive touchscreen kiosk prototype for a fictitious science museum. Visitors tap through an interactive floor map, galleries and objects, events and opening hours, scientist profiles, a history timeline, learning games and ways to support the museum. Large tap targets, floor colour coding and accessibility settings on a 1920 by 1080 kiosk screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="stage">
+  <header id="top">
+    <div class="logo"><svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="var(--brand)"/><g fill="none" stroke="var(--brand-ink)" stroke-width="3"><ellipse cx="28" cy="28" rx="20" ry="8"/><ellipse cx="28" cy="28" rx="20" ry="8" transform="rotate(60 28 28)"/><ellipse cx="28" cy="28" rx="20" ry="8" transform="rotate(120 28 28)"/></g><circle cx="28" cy="28" r="4.5" fill="var(--brand-ink)"/></svg><b>Aston Science Museum<span>Visitor guide</span></b></div>
+    <nav class="crumbs" id="crumbs" aria-label="You are here"></nav>
+    <div class="status"><span class="stamps">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.4 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg><span id="stampn">0 of 8 stamps</span></span>
+      <div class="clock"><b id="clk">11:40</b><span id="opn">Open until 17:00</span></div></div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+  <nav id="dock" aria-label="Main menu">
+    <button class="back" aria-label="Go back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7M8 12h12"/></svg>Back</button>
+    <button data-go="home" data-sec="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-go="map-g" data-sec="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</button>
+    <button data-go="whatson" data-sec="whatson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3M13 14h3M8 17h3"/></svg>What&rsquo;s On</button>
+    <button data-go="learn" data-sec="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Learn &amp; play</button>
+    <button data-go="scientists" data-sec="sci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Scientists</button>
+    <button data-go="about-visit" data-sec="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 11v6M12 7.5v.5"/></svg>About</button>
+    <button data-go="support-give" data-sec="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>Support us</button>
+    <button class="acc" aria-label="Accessibility settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6.5a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5zM5 9l7 1.5L19 9M12 10.5V15l-3 6M12 15l3 6"/></svg>Access &amp; text size</button>
+  </nav>
+  <div id="sheet"></div>
+  <div id="toast"></div>
+  <div id="attract" role="button" aria-label="Touch to start">
+    <svg class="glow" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="ga"><stop offset="0" stop-color="#9E1B32" stop-opacity=".55"/><stop offset="1" stop-color="#9E1B32" stop-opacity="0"/></radialGradient><radialGradient id="gb"><stop offset="0" stop-color="#6D28D9" stop-opacity=".45"/><stop offset="1" stop-color="#6D28D9" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="1500" cy="300" r="700" fill="url(#gb)"/><circle cx="300" cy="1000" r="700" fill="url(#ga)"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"><circle cx="1400" cy="540" r="300"/><circle cx="1400" cy="540" r="460"/><circle cx="1400" cy="540" r="620"/></g>
+      <circle r="10" fill="#FFC94D"><animateMotion dur="24s" repeatCount="indefinite" path="M1100 540 a300 300 0 1 0 600 0 a300 300 0 1 0 -600 0"/></circle>
+      <circle r="7" fill="#fff"><animateMotion dur="40s" repeatCount="indefinite" path="M940 540 a460 460 0 1 1 920 0 a460 460 0 1 1 -920 0"/></circle>
+    </svg>
+    <div class="txt"><span class="kick" style="font-size:24px">Visitor guide</span><h1 class="disp">Discover Aston Science Museum</h1><p class="lede">Find your way, see what&rsquo;s on today and explore the stories behind the objects.</p></div>
+    <div class="floors" id="floors"></div>
+    <div class="touch"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V3.5a1.5 1.5 0 0 1 3 0V10M15 10V5a1.5 1.5 0 0 1 3 0v8c0 4.5-3 8-7 8-3 0-4.5-1.5-6-4l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.5L7 13V7a1.5 1.5 0 0 1 3 0"/></svg></i>Touch the screen to start</div>
+    <p class="fact" id="fact">Did you know? Our beam engine is 238 years old and still runs.</p>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
