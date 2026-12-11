@@ -240,7 +240,8 @@ function vMap(fl = 'g', sel) {
       <button class="btn alt" data-way="1">${ic('pin')}${S.map.way ? 'Hide directions' : 'Show me the way'}</button></div>`;
   }
   return `<div class="mapwrap"><nav class="card lift" aria-label="Choose a floor"><h3>Choose a floor</h3>${order.map(k => `<button class="c-${k}" data-go="map-${k}" aria-pressed="${k === fl}"><b>${{ f2: '2', f1: '1', g: 'G', out: '☀' }[k]}</b><span>${FLOORS[k].short === 'Outdoor' ? 'Outdoor Yard' : FLOORS[k].short.replace('Ground', 'Ground floor')}<br><span class="muted" style="font-weight:400">${FLOORS[k].name}</span></span></button>`).join('')}</nav>
-    <section class="card plan c-${fl}"><div class="ptitle"><span class="dot"></span><h2>${F.short === 'Outdoor' ? 'Engineering Yard (outdoors)' : F.short.replace('Ground', 'Ground floor')}: ${F.name}</h2></div>${planSvg(fl)}
+    <section class="card plan c-${fl}"><div class="ptitle"><span class="dot"></span><h2>${F.short === 'Outdoor' ? 'Engineering Yard (outdoors)' : F.short.replace('Ground', 'Ground floor')}: ${F.name}</h2></div>
+    <div class="quick"><span class="lab">${ic('pin')}Quick find:</span>${(QUICK[fl] || []).map(([id, l, i]) => `<button class="chip" data-area="${id}" aria-pressed="${S.map.sel === id}">${ic(i)}${l}</button>`).join('')}</div>${planSvg(fl)}
     <div class="legend"><span><i style="background:var(--${fl})"></i>Gallery with objects to explore</span><span><i style="background:var(--${fl}-t);border:2px solid var(--line)"></i>Food and shopping</span><span><i style="background:var(--card);border:2px solid var(--line)"></i>Other areas</span>${MARKS[fl] ? '<span><i style="background:var(--' + fl + ');border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px var(--' + fl + ')"></i>Highlight object</span>' : ''}${fl === 'g' ? '<span><i style="background:var(--brand);border-radius:50%"></i>This kiosk</span>' : '<span><i style="background:var(--brand);border-radius:50%"></i>' + ARRIVE[fl].l + ' (this kiosk is on the Ground floor)</span>'}</div></section>
     <aside class="card info c-${fl}">${info}</aside></div>`;
 }
@@ -279,7 +280,7 @@ function vWhatsOn() {
       <div>${HOURS.map((h, i) => `<div class="hrow ${i === d ? 'now' : ''}"><span>${h[0]}${h[2] ? `<small>${h[2]}</small>` : ''}</span><span>${h[1]}</span></div>`).join('')}</div>
       <p class="note">${ic('rain')}The Engineering Yard closes at dusk and in high winds.</p></aside>
     <section class="events"><div class="head"><div class="grow"><h1>What’s On</h1></div><div class="tabs" role="tablist">${[['today', 'Today'], ['week', 'Next 7 days'], ['later', 'Coming soon']].map(([k, l]) => `<button role="tab" aria-selected="${W.tab === k}" data-won-tab="${k}">${l}</button>`).join('')}</div></div>
-      <div class="filters"><span class="lab">Who is it for?</span>${ages.map(([k, l]) => `<button class="chip" aria-pressed="${W.age === k}" data-won-age="${k}">${l}</button>`).join('')}<span class="lab" style="margin-left:14px">Price</span><button class="chip" aria-pressed="${W.free}" data-won-free="1">${W.free ? ic('check') : ''}Free only</button></div>
+      <div class="filters"><div class="agegrp"><span class="lab">${ic('users')}Who is it for?</span>${ages.map(([k, l]) => `<button class="chip" aria-pressed="${W.age === k}" data-won-age="${k}">${l}</button>`).join('')}</div><button class="chip" aria-pressed="${W.free}" data-won-free="1">${W.free ? ic('check') : ''}Free only</button></div>
       <div class="elist scrollbox">${list.map(e => { const s = evStatus(e); return `<button class="card ev c-${e.floor} ${s.c}" data-ev="${e.id}"><span class="tm">${hm(e.t)}<small>${e.dur} min</small></span><span><h3>${e.title}</h3><span class="tags"><span class="tag"><span class="dot"></span>${e.area}</span><span class="tag">${e.age}</span><span class="tag ${e.price === 'Free' ? 'free' : 'paid'}">${e.price === 'Free' ? 'Free' : e.price + ' ticket'}</span><span class="tag">${e.type}</span></span></span><span class="st ${s.c}">${s.t}</span></button>`; }).join('') || `<div class="empty card">No events match. Try choosing “Everyone” or turning off “Free only”.</div>`}</div></section></div>`;
 }
 function openEvent(id) {
@@ -430,11 +431,11 @@ function openAccess() {
 /* language: the menu is translated to demonstrate the idea (Welsh, Polish, Urdu and Chinese reflect visitors to a Birmingham museum) */
 const LANGS = [['en', 'English'], ['cy', 'Cymraeg'], ['pl', 'Polski'], ['ur', 'اردو'], ['zh', '中文']];
 const DOCK_T = {
-  en: { back: 'Back', home: 'Home', map: 'Map', whatson: 'What’s On', learn: 'Learn & play', sci: 'Scientists', about: 'About', support: 'Support us', acc: 'Access & language' },
-  cy: { back: 'Yn ôl', home: 'Hafan', map: 'Map', whatson: 'Beth sydd ymlaen', learn: 'Dysgu a chwarae', sci: 'Gwyddonwyr', about: 'Amdanom ni', support: 'Ein cefnogi', acc: 'Hygyrchedd ac iaith' },
-  pl: { back: 'Wstecz', home: 'Start', map: 'Mapa', whatson: 'Wydarzenia', learn: 'Nauka i zabawa', sci: 'Naukowcy', about: 'O muzeum', support: 'Wesprzyj nas', acc: 'Dostępność i język' },
-  ur: { back: 'واپس', home: 'ہوم', map: 'نقشہ', whatson: 'آج کیا ہے', learn: 'سیکھیں اور کھیلیں', sci: 'سائنسدان', about: 'تعارف', support: 'ہماری مدد کریں', acc: 'رسائی اور زبان' },
-  zh: { back: '返回', home: '首页', map: '地图', whatson: '今日活动', learn: '学习与游戏', sci: '科学家', about: '关于我们', support: '支持我们', acc: '无障碍与语言' }
+  en: { back: 'Back', home: 'Home', map: 'Map', whatson: 'What’s On', learn: 'Learn & play', sci: 'Scientists', about: 'About', support: 'Support us', acc: 'Text size, access & language' },
+  cy: { back: 'Yn ôl', home: 'Hafan', map: 'Map', whatson: 'Beth sydd ymlaen', learn: 'Dysgu a chwarae', sci: 'Gwyddonwyr', about: 'Amdanom ni', support: 'Ein cefnogi', acc: 'Maint testun, hygyrchedd ac iaith' },
+  pl: { back: 'Wstecz', home: 'Start', map: 'Mapa', whatson: 'Wydarzenia', learn: 'Nauka i zabawa', sci: 'Naukowcy', about: 'O muzeum', support: 'Wesprzyj nas', acc: 'Tekst, dostępność i język' },
+  ur: { back: 'واپس', home: 'ہوم', map: 'نقشہ', whatson: 'آج کیا ہے', learn: 'سیکھیں اور کھیلیں', sci: 'سائنسدان', about: 'تعارف', support: 'ہماری مدد کریں', acc: 'متن، رسائی اور زبان' },
+  zh: { back: '返回', home: '首页', map: '地图', whatson: '今日活动', learn: '学习与游戏', sci: '科学家', about: '关于我们', support: '支持我们', acc: '字号、无障碍与语言' }
 };
 function applyLang() { const T = DOCK_T[S.set.lang] || DOCK_T.en; document.querySelectorAll('#dock .dl').forEach(x => { x.textContent = T[x.dataset.k]; x.lang = S.set.lang; x.dir = S.set.lang === 'ur' ? 'rtl' : 'ltr'; }); }
 function applySet() { applyLang(); const r = document.documentElement; r.classList.toggle('hc', S.set.hc); r.classList.toggle('t2', S.set.text == 2); r.classList.toggle('t3', S.set.text == 3); r.classList.toggle('reach', S.set.reach); }

@@ -386,3 +386,16 @@ p{margin:0 0 .6em}
 .langs .chip{min-width:150px;justify-content:center}
 .langs .chip[lang=ur]{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',system-ui,sans-serif}
 #dock .dl[dir=rtl]{font-size:22px}
+
+/* ---------- changes after usability testing ---------- */
+.plan .quick{display:flex;gap:12px;align-items:center;padding:0 10px 8px;flex-wrap:wrap}
+.plan .quick .lab{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.plan .quick .lab svg{width:28px;height:28px}
+.plan .quick .chip svg{width:30px;height:30px}
+.plan .quick .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.won .agegrp{display:flex;gap:10px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:8px 12px}
+.won .agegrp .lab{display:inline-flex;align-items:center;gap:8px;font-size:1.05em;color:var(--ink)}
+.won .agegrp .lab svg{width:32px;height:32px}
+#dock .acc{flex-direction:row;flex-wrap:wrap;align-content:center;gap:4px 10px;padding:0 10px}
+#dock .acc .aa{font-family:Lexend;font-size:34px;line-height:1;font-weight:700}
+#dock .acc .dl{flex-basis:100%;text-align:center;font-size:19px;line-height:1.15}

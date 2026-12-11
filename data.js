@@ -70,6 +70,13 @@ const MARKS = {
   out: [{ obj: 'blackarrow', x: 160, y: 120, ico: 'rocket', l: 'Black Arrow' }, { obj: 'weather', x: 560, y: 120, ico: 'rain', l: 'Weather station' },
         { obj: 'hammer', x: 175, y: 340, ico: 'hammer', l: 'Steam hammer' }, { obj: 'blade', x: 540, y: 340, ico: 'fan', l: 'Turbine blade' }]
 };
+/* Quick-find buttons above each floor plan (added after usability testing: a visitor hesitated when looking for the café) */
+const QUICK = {
+  g: [['cafe', 'Café', 'cup'], ['shop', 'Shop', 'bag'], ['lifts', 'Toilets & lifts', 'wc']],
+  out: [['kiosk', 'Snacks', 'cup'], ['play', 'Playground', 'users']],
+  f1: [['lifts1', 'Toilets & lifts', 'wc'], ['quiet', 'Quiet Room', 'moon']],
+  f2: [['lifts2', 'Toilets & lifts', 'wc'], ['planetarium', 'Planetarium', 'clock']]
+};
 /* Where a visitor arrives on each floor (start of drawn routes) */
 const ARRIVE = { f1: { area: 'lifts1', l: 'Lift' }, f2: { area: 'lifts2', l: 'Lift' }, out: { area: 'door', l: 'Way in', below: true } };
 
